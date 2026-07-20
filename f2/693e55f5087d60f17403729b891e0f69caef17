@@ -1,0 +1,55 @@
+src/matcher/normalize.ts
+  s_f0c45222499a94::t_25ead365cefa7f 1-3
+src/matcher/decide.ts
+  s_f0c45222499a94::t_c5f7e913156032 1-9
+src/edge/adapters/netlify.ts
+  s_f0c45222499a94::t_4b27f70cb1e836 1
+src/edge/handler.ts
+  s_f0c45222499a94::t_aaeb024dbc41e8 1-9
+src/plugin/index.ts
+  s_f0c45222499a94::t_6294477f9ec404 1-13
+src/edge/adapters/cloudflare.ts
+  s_f0c45222499a94::t_4fa97a2a8a3d15 1
+src/edge/respond.ts
+  s_f0c45222499a94::t_35d3739f76f7af 1-5
+README.md
+  s_f0c45222499a94::t_5dd1c16e29b013 1-5
+tsup.config.ts
+  s_f0c45222499a94::t_3a19168fcb36ed 1-16
+.gitignore
+  s_f0c45222499a94::t_be54e205bf8607 1-2
+src/matcher/score.ts
+  s_f0c45222499a94::t_2d59dc89345d84 1-3
+src/plugin/redirects-file.ts
+  s_f0c45222499a94::t_4f877ca14c47a5 1-3
+src/edge/adapters/vercel.ts
+  s_f0c45222499a94::t_ecee89ebce71b3 1
+src/types.ts
+  s_f0c45222499a94::t_680053385ff5df 1-30
+tsconfig.json
+  s_f0c45222499a94::t_c5e6ce16bdfa3a 1-20
+src/matcher/index.ts
+  s_f0c45222499a94::t_83dbd1906b0baf 1-4
+LICENSE
+  s_f0c45222499a94::t_1d1ec642cbfade 1-21
+package.json
+  s_f0c45222499a94::t_e4fff323fcb393 1-52
+bun.lock
+  s_f0c45222499a94::t_71c4cf7e87362e 1-215
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.14",
+  "base_commit_sha": "f2693e55f5087d60f17403729b891e0f69caef17",
+  "prompts": {},
+  "sessions": {
+    "s_f0c45222499a94": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "9694edd8-89a1-4e0c-a1e4-4f706f382ce6",
+        "model": "claude-fable-5"
+      },
+      "human_author": "Aleksey Bykhun <theisease@gmail.com>"
+    }
+  }
+}
