@@ -1,0 +1,64 @@
+package.json
+  s_f0c45222499a94::t_6cf5f4406bd050 71-77
+  s_f0c45222499a94::t_7df193413a4f7b 7-8,11-18,21-28,31-38,41-48,51-58,61-68
+  s_f0c45222499a94::t_1e482a655f70b4 69-70
+src/types.ts
+  s_f0c45222499a94::t_d287be88f43b38 3-4
+src/edge/respond.ts
+  s_f0c45222499a94::t_d4c60e5cab3d13 33
+  s_f0c45222499a94::t_0fcff8f6ba1abf 84-85,88
+  s_f0c45222499a94::t_a4d2991e194ea5 98-101,106-109
+src/matcher/decide.ts
+  s_f0c45222499a94::t_0e3b7061ef5142 62-65,68-73
+  s_f0c45222499a94::t_083d378fc31b69 5-17
+src/plugin/index.ts
+  s_f0c45222499a94::t_ab8ff76110d4f8 65-77
+  s_f0c45222499a94::t_c02018d722018c 1
+  s_f0c45222499a94::t_1ba9839c282190 30-33
+  s_f0c45222499a94::t_a3fd6029621493 52-55
+test/edge/respond.test.ts
+  s_f0c45222499a94::t_0bfe2524703ea0 36-71
+README.md
+  s_f0c45222499a94::t_5609839d7b58ef 132-133
+  s_f0c45222499a94::t_8308310e460f9c 55
+  s_f0c45222499a94::t_7163fb41e2e329 80-81
+  s_f0c45222499a94::t_0ed42272c62550 145
+  s_f0c45222499a94::t_b22b282930a65d 154
+  s_f0c45222499a94::t_6c0e44994e65e4 187-188
+  s_f0c45222499a94::t_0e22075576b8a8 66
+test/plugin/plugin.test.ts
+  s_f0c45222499a94::t_28f08b7f72aa14 3
+  s_f0c45222499a94::t_89301d7a8c91ae 49-56
+  s_f0c45222499a94::t_82eba9bf2b4cf0 125-138
+test/edge/adapters.test.ts
+  s_f0c45222499a94::t_cc05613dfdf5f1 31-44
+test/edge/handler.test.ts
+  s_f0c45222499a94::t_8b774de26b5890 37-48
+  s_f0c45222499a94::t_3353d853bd5ac1 49-53
+test/matcher/decide.test.ts
+  s_f0c45222499a94::t_d37b1a71fe118b 30,86-98
+  s_f0c45222499a94::t_4f4c8f09ee39a8 18,20,25-28
+  s_f0c45222499a94::t_73a65748dfa458 29
+  s_f0c45222499a94::t_fff63e49394063 31
+src/edge/handler.ts
+  s_f0c45222499a94::t_b4829d49246483 30-31
+  s_f0c45222499a94::t_0fbd284bb92e28 34-37
+src/edge/adapters/vercel.ts
+  s_f0c45222499a94::t_f4bee83a3c096e 8-11
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.14",
+  "base_commit_sha": "8005e92d8d41e22c946cba41f99c8c37c7d38871",
+  "prompts": {},
+  "sessions": {
+    "s_f0c45222499a94": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "9694edd8-89a1-4e0c-a1e4-4f706f382ce6",
+        "model": "claude-opus-4-8"
+      },
+      "human_author": "Aleksey Bykhun <theisease@gmail.com>"
+    }
+  }
+}
