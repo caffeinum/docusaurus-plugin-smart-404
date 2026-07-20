@@ -1,6 +1,7 @@
 /** Manifest of all final routes, emitted by the plugin's postBuild into outDir. */
 export interface RouteManifest {
-  version: 1;
+  /** Schema version — currently always 1; enforced at runtime by the edge handler. Typed as number so a plain JSON import of the emitted manifest typechecks. */
+  version: number;
   baseUrl: string;
   routes: RouteEntry[];
 }

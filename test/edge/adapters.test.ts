@@ -28,6 +28,20 @@ test('cloudflare: 404 + unmatchable miss returns the original origin response', 
   expect(await res.text()).toBe('origin 404');
 });
 
+test('cloudflare: 404 on a POST falls through to the origin response, never redirects', async () => {
+  const handler = withSmart404(notFound, manifest);
+  const post = new Request('https://docs.example.com/docs/installation/', { method: 'POST' });
+  const res = await handler(post);
+  expect(res.status).toBe(404);
+});
+
+test('netlify: 404 on a POST falls through to the next() response, never redirects', async () => {
+  const edge = createSmart404EdgeFunction(manifest);
+  const post = new Request('https://docs.example.com/docs/installation/', { method: 'POST' });
+  const res = await edge(post, { next: async () => notFound() });
+  expect(res.status).toBe(404);
+});
+
 test('netlify: non-404 next() response passes through', async () => {
   const edge = createSmart404EdgeFunction(manifest);
   const res = await edge(get('/docs/installation'), { next: async () => ok() });

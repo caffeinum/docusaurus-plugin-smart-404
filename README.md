@@ -52,7 +52,7 @@ After `docusaurus build`, your `build/` directory contains `route-manifest.json`
 }
 ```
 
-With `emitRedirectsFile: true`, a Netlify/Cloudflare-Pages `_redirects` file is also written from your curated `aliases` map (exact matches, `from to 301` format). Aliases are for redirects you *know*; the fuzzy matcher handles the ones you can't predict.
+With `emitRedirectsFile: true`, a Netlify/Cloudflare-Pages `_redirects` file is also written from your curated `aliases` map (exact matches, `from to 301` format). If your site already ships a `_redirects` (e.g. from `static/_redirects`), the alias rules are appended to it — your existing rules are never overwritten. Aliases are for redirects you *know*; the fuzzy matcher handles the ones you can't predict.
 
 ### 2. Handle misses at the edge
 
@@ -63,7 +63,7 @@ Load the manifest (import it, inline it, or fetch it once at cold start) and wir
 ```ts
 // middleware.ts
 import { createSmart404Middleware } from 'docusaurus-plugin-smart-404/edge/vercel';
-import manifest from './public/route-manifest.json';
+import manifest from './build/route-manifest.json'; // exists after `docusaurus build`
 
 const smart404 = createSmart404Middleware(manifest);
 
@@ -76,6 +76,8 @@ export const config = { matcher: ['/docs/:path*', '/blog/:path*'] };
 ```
 
 The middleware falls through (`undefined`) for non-GET/HEAD requests, for paths that exist in the manifest, and for anything the matcher isn't confident about.
+
+> **Warning:** unlike the Cloudflare/Netlify adapters, Vercel middleware runs *before* the origin — it can't see whether a page really 404s. Any real URL inside the middleware `matcher` scope that is absent from the manifest (routes removed with the plugin's `exclude` option, static files under the docs path) will be hijacked into a redirect or suggestion page. Keep `exclude` patterns and static assets disjoint from the middleware `matcher` scope.
 
 #### Cloudflare Workers
 
@@ -127,7 +129,8 @@ const response = await handleMiss(request, manifest, { redirectThreshold: 0.8 })
 
 | Match confidence | Answer |
 | --- | --- |
-| Exact match after normalization (case, trailing slash, `.md`/`.mdx`/`.html` suffix, `//`, `/index`, percent-encoding) | **301** permanent redirect — the page exists, the URL was just written differently |
+| Exact match after normalization (case, trailing slash, `.html` suffix, `//`, `/index`, percent-encoding) | **301** permanent redirect — the page exists, the URL was just written differently |
+| Exact match after stripping a `.md`/`.mdx` suffix | **302** temporary redirect — the page exists, but the caller asked for a markdown representation you might serve for real one day (see below) |
 | Fuzzy match ≥ `redirectThreshold` with a clear lead over the runner-up | **302** temporary redirect |
 | Best candidate ≥ `suggestThreshold` (or an ambiguous tie at the top) | **404** with a "did you mean" page listing the closest routes |
 | Nothing close | `null` — your plain 404 flows through |
@@ -139,7 +142,7 @@ Suggestion pages are negotiated per caller:
 - `Accept: text/markdown`, or a user-agent matching `/claude|gpt|openai|perplexity|bot/i` → a markdown body: a note that the path does not exist plus a link list of the closest real routes. Agents read it and self-correct in one round trip.
 - Everyone else → a minimal semantic HTML page with the same links.
 
-Both are served with status 404, so nothing wrong ever gets indexed.
+Both are served with status 404 and `Vary: Accept, User-Agent`, so nothing wrong ever gets indexed and shared caches never serve markdown to a browser (or HTML to an agent). Redirects preserve the request's query string.
 
 ## Options
 
@@ -148,7 +151,7 @@ Both are served with status 404, so nothing wrong ever gets indexed.
 | Option | Type | Default | Description |
 | --- | --- | --- | --- |
 | `filename` | `string` | `'route-manifest.json'` | Manifest filename written into `outDir`. Bare filename, no path separators. |
-| `exclude` | `string[]` | `[]` | Glob patterns of routes to omit from the manifest (`*` = one segment, `**` = any depth). The 404 route (`*`) is always excluded. |
+| `exclude` | `string[]` | `[]` | Glob patterns of routes to omit from the manifest (`*` = one segment, `**` = any depth). The 404 route (`*` and the `/404.html` page) is always excluded. Excluded routes are invisible to the matcher — with the Vercel adapter, keep them out of the middleware `matcher` scope (see warning above). |
 | `emitRedirectsFile` | `boolean` | `false` | Also write a `_redirects` file (Netlify/Cloudflare Pages format) from `aliases`. Requires a non-empty `aliases`. |
 | `aliases` | `Record<string, string>` | — | Curated exact `from → to` redirects for the `_redirects` file. |
 
@@ -180,6 +183,8 @@ Whole-path token overlap carries most of the weight; the final slug's edit dista
 **301 is reserved for the alias class** — cases where normalization proves the page exists and only the spelling of the URL differed. A 301 tells crawlers "this URL *is* that page, permanently," and consolidates link equity.
 
 **Fuzzy matches are never 301.** A fuzzy match is a probabilistic guess; if it's wrong, a 301 permanently welds a hallucinated URL to an unrelated page in search indexes and caches, and downstream tools stop ever re-checking it. Fuzzy redirects are always **302**, and anything ambiguous is a 404 suggestion page — honest to crawlers, still helpful to the visitor.
+
+**`.md`/`.mdx` misses are also never 301.** Stripping a markdown extension is a representation guess, not pure spelling normalization: if you later serve genuine markdown at `.md` URLs (llms.txt-style), agents and caches holding a permanent redirect would skip your origin forever. Those get **302** even though the underlying page provably exists.
 
 ## Preventing hallucinated links at the source
 

@@ -30,7 +30,7 @@ function escapeHtml(text: string): string {
 function markdownBody(requested: string, candidates: SuggestCandidates): string {
   const lines = candidates.map((candidate) => {
     const label = candidate.title ?? candidate.path;
-    return `- [${label}](${candidate.path})`;
+    return `- [${label}](${encodeURI(candidate.path)})`;
   });
   return [
     '# Page not found',
@@ -81,9 +81,11 @@ export function respond(request: Request, decision: MatchDecision): Response | n
     case 'pass':
       return null;
     case 'redirect':
+      // encodeURI: header values are ByteStrings — raw unicode route paths would
+      // throw (or mojibake); also carry the request's query string through
       return new Response(null, {
         status: decision.status,
-        headers: { location: decision.to },
+        headers: { location: encodeURI(decision.to) + new URL(request.url).search },
       });
     case 'suggest': {
       if (decision.candidates.length === 0) {
@@ -93,12 +95,18 @@ export function respond(request: Request, decision: MatchDecision): Response | n
       if (prefersMarkdown(request)) {
         return new Response(markdownBody(requested, decision.candidates), {
           status: 404,
-          headers: { 'content-type': 'text/markdown; charset=utf-8' },
+          headers: {
+            'content-type': 'text/markdown; charset=utf-8',
+            vary: 'Accept, User-Agent',
+          },
         });
       }
       return new Response(htmlBody(requested, decision.candidates), {
         status: 404,
-        headers: { 'content-type': 'text/html; charset=utf-8' },
+        headers: {
+          'content-type': 'text/html; charset=utf-8',
+          vary: 'Accept, User-Agent',
+        },
       });
     }
   }

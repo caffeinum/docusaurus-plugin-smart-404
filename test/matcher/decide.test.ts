@@ -15,10 +15,17 @@ test('alias-class: trailing slash difference redirects 301 with score 1', () => 
   });
 });
 
-test('alias-class: casing, .md extension, duplicate slashes, /index', () => {
+test('alias-class: casing, duplicate slashes, /index', () => {
   const m = manifest(['/docs/intro']);
-  for (const miss of ['/Docs/Intro', '/docs/intro.md', '//docs///intro', '/docs/intro/index.html']) {
+  for (const miss of ['/Docs/Intro', '//docs///intro', '/docs/intro/index.html']) {
     expect(decide(miss, m)).toEqual({ kind: 'redirect', to: '/docs/intro', status: 301, score: 1 });
+  }
+});
+
+test('.md/.mdx miss redirects 302, not 301 — the site may later serve real markdown there', () => {
+  const m = manifest(['/docs/intro']);
+  for (const miss of ['/docs/intro.md', '/docs/intro.mdx', '/docs/intro%2Emd']) {
+    expect(decide(miss, m)).toEqual({ kind: 'redirect', to: '/docs/intro', status: 302, score: 1 });
   }
 });
 
@@ -74,6 +81,19 @@ test('tie at the top suggests instead of redirecting', () => {
   if (decision.kind !== 'suggest') throw new Error(`expected suggest, got ${decision.kind}`);
   expect(decision.candidates.map((c) => c.path)).toEqual(['/blog/foo-bar', '/docs/foo-bar']);
   expect(decision.candidates[0]!.score).toBeCloseTo(decision.candidates[1]!.score, 10);
+});
+
+test('duplicate manifest route does not self-tie the gap check or duplicate suggestions', () => {
+  const dup = manifest(['/docs/installation', '/docs/installation']);
+  expect(decide('/docs-installation', dup)).toMatchObject({
+    kind: 'redirect',
+    status: 302,
+    to: '/docs/installation',
+  });
+
+  const suggested = decide('/docs-installation', dup, { redirectThreshold: 0.99 });
+  if (suggested.kind !== 'suggest') throw new Error(`expected suggest, got ${suggested.kind}`);
+  expect(suggested.candidates.map((c) => c.path)).toEqual(['/docs/installation']);
 });
 
 test('single decent candidate: no runner-up means gap never blocks', () => {

@@ -2,6 +2,19 @@ import type { MatchDecision, MatcherOptions, RouteManifest } from '../types.js';
 import { normalizePath } from './normalize.js';
 import { scoreCandidates } from './score.js';
 
+const MARKDOWN_EXTENSION = /\.(md|mdx)\/?$/i;
+
+function asksForMarkdownFile(missPath: string): boolean {
+  let decoded = missPath;
+  try {
+    decoded = decodeURIComponent(missPath);
+  } catch (error) {
+    // malformed percent-encoding from the wild: treat literally (mirrors normalizePath)
+    if (!(error instanceof URIError)) throw error;
+  }
+  return MARKDOWN_EXTENSION.test(decoded);
+}
+
 const DEFAULTS = {
   redirectThreshold: 0.75,
   suggestThreshold: 0.4,
@@ -46,10 +59,18 @@ export function decide(
     if (normalizePath(route.path) !== normalizedMiss) continue;
     // manifest claims this exact path exists: a redirect to itself would loop
     if (route.path === missPath) return { kind: 'pass' };
-    return { kind: 'redirect', to: route.path, status: 301, score: 1 };
+    // .md/.mdx asks for a markdown representation the site may serve later — a 302
+    // keeps caches re-checking; only pure spelling normalization earns a permanent 301
+    const status = asksForMarkdownFile(missPath) ? 302 : 301;
+    return { kind: 'redirect', to: route.path, status, score: 1 };
   }
 
-  const ranked = scoreCandidates(missPath, manifest.routes);
+  const seenPaths = new Set<string>();
+  const ranked = scoreCandidates(missPath, manifest.routes).filter((candidate) => {
+    if (seenPaths.has(candidate.path)) return false;
+    seenPaths.add(candidate.path);
+    return true;
+  });
   const best = ranked[0];
   if (!best) return { kind: 'pass' };
 

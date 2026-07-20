@@ -4,36 +4,77 @@
   "description": "Docusaurus plugin + edge handlers that turn AI-hallucinated and near-miss 404s into confidence-gated redirects or suggestion pages",
   "license": "MIT",
   "type": "module",
+  "main": "./dist/plugin/index.cjs",
+  "types": "./dist/plugin/index.d.cts",
   "exports": {
     ".": {
-      "types": "./dist/plugin/index.d.ts",
-      "import": "./dist/plugin/index.js",
-      "require": "./dist/plugin/index.cjs"
+      "import": {
+        "types": "./dist/plugin/index.d.ts",
+        "default": "./dist/plugin/index.js"
+      },
+      "require": {
+        "types": "./dist/plugin/index.d.cts",
+        "default": "./dist/plugin/index.cjs"
+      }
     },
     "./matcher": {
-      "types": "./dist/matcher/index.d.ts",
-      "import": "./dist/matcher/index.js",
-      "require": "./dist/matcher/index.cjs"
+      "import": {
+        "types": "./dist/matcher/index.d.ts",
+        "default": "./dist/matcher/index.js"
+      },
+      "require": {
+        "types": "./dist/matcher/index.d.cts",
+        "default": "./dist/matcher/index.cjs"
+      }
     },
     "./edge": {
-      "types": "./dist/edge/handler.d.ts",
-      "import": "./dist/edge/handler.js",
-      "require": "./dist/edge/handler.cjs"
+      "import": {
+        "types": "./dist/edge/handler.d.ts",
+        "default": "./dist/edge/handler.js"
+      },
+      "require": {
+        "types": "./dist/edge/handler.d.cts",
+        "default": "./dist/edge/handler.cjs"
+      }
     },
     "./edge/vercel": {
-      "types": "./dist/edge/adapters/vercel.d.ts",
-      "import": "./dist/edge/adapters/vercel.js",
-      "require": "./dist/edge/adapters/vercel.cjs"
+      "import": {
+        "types": "./dist/edge/adapters/vercel.d.ts",
+        "default": "./dist/edge/adapters/vercel.js"
+      },
+      "require": {
+        "types": "./dist/edge/adapters/vercel.d.cts",
+        "default": "./dist/edge/adapters/vercel.cjs"
+      }
     },
     "./edge/cloudflare": {
-      "types": "./dist/edge/adapters/cloudflare.d.ts",
-      "import": "./dist/edge/adapters/cloudflare.js",
-      "require": "./dist/edge/adapters/cloudflare.cjs"
+      "import": {
+        "types": "./dist/edge/adapters/cloudflare.d.ts",
+        "default": "./dist/edge/adapters/cloudflare.js"
+      },
+      "require": {
+        "types": "./dist/edge/adapters/cloudflare.d.cts",
+        "default": "./dist/edge/adapters/cloudflare.cjs"
+      }
     },
     "./edge/netlify": {
-      "types": "./dist/edge/adapters/netlify.d.ts",
-      "import": "./dist/edge/adapters/netlify.js",
-      "require": "./dist/edge/adapters/netlify.cjs"
+      "import": {
+        "types": "./dist/edge/adapters/netlify.d.ts",
+        "default": "./dist/edge/adapters/netlify.js"
+      },
+      "require": {
+        "types": "./dist/edge/adapters/netlify.d.cts",
+        "default": "./dist/edge/adapters/netlify.cjs"
+      }
+    }
+  },
+  "typesVersions": {
+    "*": {
+      "matcher": ["./dist/matcher/index.d.cts"],
+      "edge": ["./dist/edge/handler.d.cts"],
+      "edge/vercel": ["./dist/edge/adapters/vercel.d.cts"],
+      "edge/cloudflare": ["./dist/edge/adapters/cloudflare.d.cts"],
+      "edge/netlify": ["./dist/edge/adapters/netlify.d.cts"]
     }
   },
   "files": [

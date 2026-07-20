@@ -1,4 +1,4 @@
-import { writeFile } from 'node:fs/promises';
+import { readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import type { RouteEntry, RouteManifest } from '../types.js';
 import { buildRedirectsFile } from './redirects-file.js';
@@ -27,6 +27,10 @@ interface RouteNode {
 
 const KNOWN_OPTION_KEYS = new Set(['filename', 'emitRedirectsFile', 'aliases', 'exclude', 'id']);
 
+// Docusaurus routesPaths include the 404 page (baseUrl-prefixed '/404.html');
+// it must never be a redirect/suggestion destination
+const NOT_FOUND_PAGE = /\/404(\.html)?$/;
+
 export default function smart404Plugin(
   context: unknown,
   options: Smart404PluginOptions = {},
@@ -45,7 +49,10 @@ export default function smart404Plugin(
       const titles = harvestTitles(routes ?? []);
 
       const manifestRoutes: RouteEntry[] = routesPaths
-        .filter((path) => path !== '*' && !excludeMatchers.some((re) => re.test(path)))
+        .filter(
+          (path) =>
+            path !== '*' && !NOT_FOUND_PAGE.test(path) && !excludeMatchers.some((re) => re.test(path)),
+        )
         .map((path) => {
           const title = titles.get(path) ?? titles.get(stripTrailingSlash(path));
           return title === undefined ? { path } : { path, title };
@@ -55,7 +62,19 @@ export default function smart404Plugin(
       await writeFile(join(outDir, validated.filename ?? 'route-manifest.json'), JSON.stringify(manifest, null, 2));
 
       if (validated.emitRedirectsFile) {
-        await writeFile(join(outDir, '_redirects'), buildRedirectsFile(validated.aliases!));
+        // Docusaurus copies static/_redirects into outDir before postBuild —
+        // append to a pre-existing file instead of clobbering user-authored rules
+        const redirectsPath = join(outDir, '_redirects');
+        const existing = await readFile(redirectsPath, 'utf8').catch((error: NodeJS.ErrnoException) => {
+          if (error.code === 'ENOENT') return '';
+          throw error;
+        });
+        const generated = buildRedirectsFile(validated.aliases!);
+        const content =
+          existing === ''
+            ? generated
+            : `${existing.endsWith('\n') ? existing : `${existing}\n`}\n# docusaurus-plugin-smart-404 aliases\n${generated}`;
+        await writeFile(redirectsPath, content);
       }
     },
   };

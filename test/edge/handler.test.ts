@@ -34,6 +34,23 @@ test('near-miss typo suggests html for browser Accept', async () => {
   expect(await res!.text()).toContain('<a href="/docs/installation">');
 });
 
+test('non-GET/HEAD methods pass (null) — never redirect a POST', async () => {
+  const post = new Request('https://docs.example.com/docs/installation/', { method: 'POST' });
+  expect(await handleMiss(post, manifest)).toBeNull();
+});
+
+test('unicode manifest route miss redirects with an encodable Location', async () => {
+  const unicode: RouteManifest = { version: 1, baseUrl: '/', routes: [{ path: '/docs/русский' }] };
+  const res = await handleMiss(get('/docs/%D1%80%D1%83%D1%81%D1%81%D0%BA%D0%B8%D0%B9/'), unicode);
+  expect(res?.status).toBe(301);
+  expect(res?.headers.get('location')).toBe('/docs/%D1%80%D1%83%D1%81%D1%81%D0%BA%D0%B8%D0%B9');
+});
+
+test('encoded request for an existing unicode route passes instead of self-redirecting', async () => {
+  const unicode: RouteManifest = { version: 1, baseUrl: '/', routes: [{ path: '/docs/русский' }] };
+  expect(await handleMiss(get('/docs/%D1%80%D1%83%D1%81%D1%81%D0%BA%D0%B8%D0%B9'), unicode)).toBeNull();
+});
+
 test('unrelated path passes (null)', async () => {
   const res = await handleMiss(get('/zzz/qqq-xyz'), manifest);
   expect(res).toBeNull();

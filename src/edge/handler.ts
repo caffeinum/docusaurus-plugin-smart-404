@@ -27,9 +27,14 @@ export async function handleMiss(
   options?: MatcherOptions,
 ): Promise<Response | null> {
   assertManifest(manifest);
+  // redirecting or rewriting a non-safe method is never correct — clients may replay the body
+  if (request.method !== 'GET' && request.method !== 'HEAD') return null;
   const url = new URL(request.url);
   const decision = decide(url.pathname, manifest, options);
-  if (decision.kind === 'redirect' && decision.to === url.pathname) {
+  if (
+    decision.kind === 'redirect' &&
+    (decision.to === url.pathname || encodeURI(decision.to) === url.pathname)
+  ) {
     return null;
   }
   return respond(request, decision);
