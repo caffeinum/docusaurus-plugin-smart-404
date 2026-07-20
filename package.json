@@ -1,0 +1,52 @@
+{
+  "name": "docusaurus-plugin-smart-404",
+  "version": "0.1.0",
+  "description": "Docusaurus plugin + edge handlers that turn AI-hallucinated and near-miss 404s into confidence-gated redirects or suggestion pages",
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./dist/plugin/index.d.ts",
+      "import": "./dist/plugin/index.js",
+      "require": "./dist/plugin/index.cjs"
+    },
+    "./matcher": {
+      "types": "./dist/matcher/index.d.ts",
+      "import": "./dist/matcher/index.js",
+      "require": "./dist/matcher/index.cjs"
+    },
+    "./edge": {
+      "types": "./dist/edge/handler.d.ts",
+      "import": "./dist/edge/handler.js",
+      "require": "./dist/edge/handler.cjs"
+    },
+    "./edge/vercel": {
+      "types": "./dist/edge/adapters/vercel.d.ts",
+      "import": "./dist/edge/adapters/vercel.js",
+      "require": "./dist/edge/adapters/vercel.cjs"
+    },
+    "./edge/cloudflare": {
+      "types": "./dist/edge/adapters/cloudflare.d.ts",
+      "import": "./dist/edge/adapters/cloudflare.js",
+      "require": "./dist/edge/adapters/cloudflare.cjs"
+    },
+    "./edge/netlify": {
+      "types": "./dist/edge/adapters/netlify.d.ts",
+      "import": "./dist/edge/adapters/netlify.js",
+      "require": "./dist/edge/adapters/netlify.cjs"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsup",
+    "test": "bun test",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "tsup": "^8.0.0",
+    "typescript": "^5.6.0"
+  }
+}
